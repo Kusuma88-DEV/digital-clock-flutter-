@@ -1,0 +1,349 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(ChronoGlowApp());
+}
+
+class ChronoGlowApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'ChronoGlow',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData.dark(),
+      home: SplashScreen(),
+    );
+  }
+}
+
+// 🌟 Splash Screen
+class SplashScreen extends StatefulWidget {
+  @override
+  _SplashScreenState createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  double _opacity = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    Timer(const Duration(milliseconds: 500), () {
+      setState(() => _opacity = 1.0);
+    });
+    Timer(const Duration(seconds: 3), () {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => HomePage()),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.deepPurple.shade900,
+      body: AnimatedOpacity(
+        opacity: _opacity,
+        duration: const Duration(seconds: 2),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: const [
+              Icon(Icons.access_time, size: 100, color: Colors.purpleAccent),
+              SizedBox(height: 20),
+              Text(
+                "ChronoGlow",
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  letterSpacing: 1.5,
+                  shadows: [
+                    Shadow(blurRadius: 20, color: Colors.purpleAccent),
+                  ],
+                ),
+              ),
+              SizedBox(height: 15),
+              Text(
+                "Illuminating Every Second ⏰",
+                style: TextStyle(color: Colors.white70, fontSize: 18),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// 🏠 Home Page
+class HomePage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.deepPurple, Colors.purpleAccent],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.access_time, size: 100, color: Colors.white),
+              const SizedBox(height: 20),
+              const Text(
+                "Welcome to ChronoGlow ⏰",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 40),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: Colors.deepPurple,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  textStyle:
+                      const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                icon: const Icon(Icons.arrow_forward),
+                label: const Text("Go to Clock"),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => DigitalClockPage()),
+                  );
+                },
+              ),
+              const SizedBox(height: 20),
+              TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => AboutPage()),
+                  );
+                },
+                child: const Text(
+                  "About ChronoGlow",
+                  style: TextStyle(color: Colors.white70, fontSize: 16),
+                ),
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// 🕒 Clock Page
+class DigitalClockPage extends StatefulWidget {
+  @override
+  _DigitalClockPageState createState() => _DigitalClockPageState();
+}
+
+class _DigitalClockPageState extends State<DigitalClockPage> {
+  late String _timeString;
+  late String _dateString;
+  late String _greeting;
+  late Timer _timer;
+  int colorIndex = 0;
+
+  final List<List<Color>> gradients = [
+    [Colors.deepPurple.shade900, Colors.purpleAccent.shade100],
+    [Colors.blue.shade900, Colors.cyanAccent.shade100],
+    [Colors.indigo.shade900, Colors.lightBlueAccent.shade100],
+    [Colors.teal.shade900, Colors.greenAccent.shade100],
+    [Colors.pink.shade900, Colors.orangeAccent.shade100],
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _updateDateTime();
+    _timer = Timer.periodic(const Duration(seconds: 1), (Timer t) {
+      _updateDateTime();
+      if (DateTime.now().second % 10 == 0) {
+        setState(() {
+          colorIndex = (colorIndex + 1) % gradients.length;
+        });
+      }
+    });
+  }
+
+  void _updateDateTime() {
+    final now = DateTime.now();
+    setState(() {
+      _timeString = _formatTime(now);
+      _dateString = _formatDate(now);
+      _greeting = _getGreeting(now.hour);
+    });
+  }
+
+  String _formatTime(DateTime time) {
+    int hour = time.hour;
+    String period = hour >= 12 ? "PM" : "AM";
+    hour = hour % 12 == 0 ? 12 : hour % 12;
+    String minute = _addZero(time.minute);
+    String second = _addZero(time.second);
+    return "$hour:$minute:$second $period";
+  }
+
+  String _formatDate(DateTime date) {
+    List<String> days = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ];
+    List<String> months = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ];
+    return "${days[date.weekday % 7]}, ${date.day} ${months[date.month - 1]} ${date.year}";
+  }
+
+  String _getGreeting(int hour) {
+    if (hour < 12) return "☀️ Good Morning";
+    if (hour < 17) return "🌤️ Good Afternoon";
+    if (hour < 20) return "🌇 Good Evening";
+    return "🌙 Good Night";
+  }
+
+  String _addZero(int number) => number < 10 ? '0$number' : number.toString();
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("ChronoGlow Clock"),
+        backgroundColor: Colors.deepPurpleAccent,
+      ),
+      body: AnimatedContainer(
+        duration: const Duration(seconds: 3),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: gradients[colorIndex],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                _greeting,
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  shadows: [
+                    Shadow(blurRadius: 10, color: Colors.white70),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 30),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 300),
+                style: TextStyle(
+                  fontSize: 70,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  shadows: [
+                    Shadow(
+                      blurRadius: 25,
+                      color: gradients[colorIndex][1],
+                      offset: const Offset(0, 0),
+                    ),
+                  ],
+                ),
+                child: Text(_timeString),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                _dateString,
+                style: const TextStyle(
+                  fontSize: 20,
+                  color: Colors.white70,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: 50),
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                icon: const Icon(Icons.arrow_back),
+                label: const Text("Back to Home"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: Colors.deepPurple,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 25, vertical: 15),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ℹ️ About Page
+class AboutPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.deepPurple.shade900,
+      appBar: AppBar(
+        backgroundColor: Colors.purpleAccent,
+        title: const Text("About ChronoGlow"),
+      ),
+      body: const Center(
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: Text(
+            "⏰ ChronoGlow\n\n"
+            "An elegant digital clock built with Flutter in DartPad.\n"
+            "It features animated gradients, real-time updates, personalized greetings, "
+            "and smooth screen navigation.\n\n"
+            "Developed by Kusuma 💻",
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 18, color: Colors.white70, height: 1.5),
+          ),
+        ),
+      ),
+    );
+  }
+}
